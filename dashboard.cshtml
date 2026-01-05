@@ -1,0 +1,748 @@
+﻿@page
+@model Inventory_Management.Pages.dashboardModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<style>
+    .welcome-banner {
+        background-image: url('@Url.Content("~/img/paramit_corporation_cover.jpg")');
+        background-size: cover;
+        background-position: center;
+        position: relative;
+        border-radius: 16px;
+        padding: 3rem 2rem;
+        color: black;
+        margin-bottom: 2rem;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+        .welcome-banner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 1;
+        }
+
+        .welcome-banner > * {
+            position: relative;
+            z-index: 2;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        .welcome-banner h3 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-banner p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            max-width: 600px;
+        }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .btn-action {
+        background: white;
+        color: #667eea;
+        border: none;
+        padding: 0.65rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+    .metric-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+        }
+
+    .metric-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .metric-label {
+        color: #64748b;
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        margin-bottom: 0.5rem;
+    }
+
+    .metric-desc {
+        color: #94a3b8;
+        font-size: 0.85rem;
+    }
+
+    .icon-shape {
+        width: 56px;
+        height: 56px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+    }
+
+    .data-table {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .table-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 0.5rem;
+    }
+
+    .table-subtitle {
+        font-size: 0.85rem;
+        color: #64748b;
+        margin-bottom: 1.5rem;
+    }
+
+    table {
+        width: 100%;
+    }
+
+        table thead th {
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            padding: 0.75rem 1rem;
+            border: none;
+        }
+
+        table tbody tr {
+            border-bottom: 1px solid #f1f5f9;
+            transition: all 0.2s ease;
+        }
+
+            table tbody tr:hover {
+                background: #f8fafc;
+            }
+
+        table tbody td {
+            padding: 0.75rem 1rem;
+            color: #334155;
+        }
+
+    .badge-custom {
+        padding: 0.4rem 0.8rem;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .remark-list {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .remark-item {
+        background: #f8fafc;
+        border-radius: 10px;
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        border-left: 4px solid #667eea;
+        transition: all 0.3s ease;
+    }
+
+        .remark-item:hover {
+            background: white;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+            transform: translateX(4px);
+        }
+
+    .asset-type-badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-left: 0.5rem;
+    }
+
+    .badge-laptop {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .badge-desktop {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .no-data-message {
+        text-align: center;
+        padding: 3rem;
+        color: #64748b;
+    }
+
+        .no-data-message i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+    /* Print styles */
+    @@media print {
+        body {
+            background: white !important;
+            color: black !important;
+            font-size: 12pt !important;
+        }
+
+        .action-buttons,
+        .top-navbar,
+        .sidenav,
+        .btn-action,
+        footer,
+        .no-print {
+            display: none !important;
+        }
+
+        .main-content {
+            margin-left: 0 !important;
+            padding: 0 !important;
+        }
+
+        .content-wrapper {
+            padding: 0 !important;
+        }
+
+        .welcome-banner {
+            background: linear-gradient(135deg, #667eea, #764ba2) !important;
+            color: white !important;
+            box-shadow: none !important;
+            border: 1px solid #ddd !important;
+        }
+
+        .metric-card,
+        .data-table {
+            box-shadow: none !important;
+            border: 1px solid #ddd !important;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .metric-number {
+            -webkit-text-fill-color: #667eea !important;
+            background: none !important;
+        }
+
+        .icon-shape {
+            background: #667eea !important;
+        }
+
+        table {
+            border-collapse: collapse;
+        }
+
+            table thead th {
+                background: #f1f5f9 !important;
+                color: black !important;
+                border: 1px solid #ddd !important;
+            }
+
+            table tbody td {
+                border: 1px solid #ddd !important;
+            }
+
+        .badge-custom {
+            background: #f1f5f9 !important;
+            color: black !important;
+            border: 1px solid #ddd !important;
+        }
+
+        .remark-item {
+            border: 1px solid #ddd !important;
+            background: white !important;
+        }
+        /* Ensure proper spacing */
+        .row {
+            display: block !important;
+            margin-bottom: 20px !important;
+        }
+
+        .col-md-6,
+        .col-lg-6,
+        .col-xl-3,
+        .col-md-6 {
+            width: 100% !important;
+            float: none !important;
+            display: block !important;
+            margin-bottom: 20px !important;
+        }
+        /* Force page breaks between sections */
+        .metric-row-1,
+        .metric-row-2 {
+            page-break-after: avoid;
+        }
+
+        .location-tables {
+            page-break-before: always;
+        }
+        /* Hide hover effects for print */
+        .metric-card:hover,
+        .remark-item:hover {
+            transform: none !important;
+            box-shadow: none !important;
+        }
+    }
+</style>
+
+<div class="action-buttons">
+    <button class="btn-action" onclick="printDashboard()">
+        <i class="fa fa-print"></i>
+        Print Dashboard
+    </button>
+    <button class="btn-action" onclick="downloadDashboardPDF()">
+        <i class="fa fa-file-pdf"></i>
+        Save as PDF
+    </button>
+</div>
+
+<div id="dashboard-content">
+    <div class="welcome-banner">
+        <h3 class="mb-2">IT Assets Dashboard</h3>
+        <p class="mb-0 opacity-90">Real-time inventory tracking for laptops and desktops</p>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>Error:</strong> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Laptop Metrics Row -->
+    <div class="row g-4 mb-4 metric-row-1">
+        <div class="col-xl-3 col-md-6">
+            <div class="metric-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="metric-label">Total Laptops</div>
+                        <div class="metric-number">@Model.TotalLaptops</div>
+                        <div class="metric-desc">All laptops in inventory</div>
+                    </div>
+                    <div class="icon-shape" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                        <i class="fa fa-laptop"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="metric-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="metric-label">Active Laptops</div>
+                        <div class="metric-number" style="background: linear-gradient(135deg, #11998e, #38ef7d); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">@Model.ActiveLaptops</div>
+                        <div class="metric-desc">Currently assigned</div>
+                    </div>
+                    <div class="icon-shape" style="background: linear-gradient(135deg, #11998e, #38ef7d);">
+                        <i class="fa fa-check-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="metric-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="metric-label">Inactive Laptops</div>
+                        <div class="metric-number" style="background: linear-gradient(135deg, #f093fb, #f5576c); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">@Model.InactiveLaptops</div>
+                        <div class="metric-desc">Not assigned / Available</div>
+                    </div>
+                    <div class="icon-shape" style="background: linear-gradient(135deg, #f093fb, #f5576c);">
+                        <i class="fa fa-pause-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="metric-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="metric-label">Laptops Above 6 Years</div>
+                        <div class="metric-number" style="background: linear-gradient(135deg, #ee0979, #ff6a00); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">@Model.LaptopsAbove6Years</div>
+                        <div class="metric-desc">Consider replacement</div>
+                    </div>
+                    <div class="icon-shape" style="background: linear-gradient(135deg, #ee0979, #ff6a00);">
+                        <i class="fa fa-clock"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Desktop Metrics Row -->
+    <div class="row g-4 mb-4 metric-row-2">
+        <div class="col-xl-3 col-md-6">
+            <div class="metric-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="metric-label">Total Desktops</div>
+                        <div class="metric-number" style="background: linear-gradient(135deg, #4facfe, #00f2fe); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">@Model.TotalDesktops</div>
+                        <div class="metric-desc">All desktops in inventory</div>
+                    </div>
+                    <div class="icon-shape" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">
+                        <i class="fa fa-desktop"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="metric-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="metric-label">Active Desktops</div>
+                        <div class="metric-number" style="background: linear-gradient(135deg, #11998e, #38ef7d); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">@Model.ActiveDesktops</div>
+                        <div class="metric-desc">Currently assigned</div>
+                    </div>
+                    <div class="icon-shape" style="background: linear-gradient(135deg, #11998e, #38ef7d);">
+                        <i class="fa fa-check-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="metric-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="metric-label">Inactive Desktops</div>
+                        <div class="metric-number" style="background: linear-gradient(135deg, #f093fb, #f5576c); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">@Model.InactiveDesktops</div>
+                        <div class="metric-desc">Not assigned / Available</div>
+                    </div>
+                    <div class="icon-shape" style="background: linear-gradient(135deg, #f093fb, #f5576c);">
+                        <i class="fa fa-pause-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="metric-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="metric-label">Desktops Above 6 Years</div>
+                        <div class="metric-number" style="background: linear-gradient(135deg, #ee0979, #ff6a00); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">@Model.DesktopsAbove6Years</div>
+                        <div class="metric-desc">Consider replacement</div>
+                    </div>
+                    <div class="icon-shape" style="background: linear-gradient(135deg, #ee0979, #ff6a00);">
+                        <i class="fa fa-clock"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Last Updated -->
+    <div class="row g-4 mb-4">
+        <div class="col-12">
+            <div class="metric-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="metric-label">Dashboard Last Updated</div>
+                        <div class="metric-number" style="background: linear-gradient(135deg, #a8edea, #fed6e3); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                            @Model.LastUpdated.ToString("dddd, MMMM dd, yyyy")
+                        </div>
+                        <div class="metric-desc">@Model.LastUpdated.ToString("h:mm tt")</div>
+                    </div>
+                    <div class="icon-shape" style="background: linear-gradient(135deg, #a8edea, #fed6e3);">
+                        <i class="fa fa-sync"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Location Tables -->
+    <div class="row g-4 mb-4 location-tables">
+        <div class="col-lg-6">
+            <div class="data-table">
+                <div class="table-title">💻 Total Laptops per Location</div>
+                <div class="table-subtitle">Distribution across departments</div>
+                @if (Model.LaptopLocationCounts.Any())
+                {
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Location</th>
+                                    <th class="text-center">Total</th>
+                                    <th class="text-center">Active</th>
+                                    <th class="text-center">Inactive</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var loc in Model.LaptopLocationCounts)
+                                {
+                                    <tr>
+                                        <td><strong>@loc.Location</strong></td>
+                                        <td class="text-center">
+                                            <span class="badge-custom" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white;">@loc.Total</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge-custom" style="background: linear-gradient(135deg, #11998e, #38ef7d); color: white;">@loc.Active</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge-custom" style="background: linear-gradient(135deg, #f093fb, #f5576c); color: white;">@loc.Inactive</span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="no-data-message">
+                        <i class="fa fa-inbox"></i>
+                        <p>No laptop location data available</p>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="data-table">
+                <div class="table-title">🖥️ Total Desktops per Location</div>
+                <div class="table-subtitle">Distribution across departments </div>
+                @if (Model.DesktopLocationCounts.Any())
+                {
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Location</th>
+                                    <th class="text-center">Total</th>
+                                    <th class="text-center">Active</th>
+                                    <th class="text-center">Inactive</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var loc in Model.DesktopLocationCounts)
+                                {
+                                    <tr>
+                                        <td><strong>@loc.Location</strong></td>
+                                        <td class="text-center">
+                                            <span class="badge-custom" style="background: linear-gradient(135deg, #4facfe, #00f2fe); color: white;">@loc.Total</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge-custom" style="background: linear-gradient(135deg, #11998e, #38ef7d); color: white;">@loc.Active</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge-custom" style="background: linear-gradient(135deg, #f093fb, #f5576c); color: white;">@loc.Inactive</span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="no-data-message">
+                        <i class="fa fa-inbox"></i>
+                        <p>No desktop location data available</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Asset Remarks -->
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="data-table">
+                <div class="table-title">📝 Asset Remarks</div>
+                <div class="table-subtitle">Recent notes for laptops and desktops</div>
+                <div class="remark-list">
+                    @if (Model.Remarks != null && Model.Remarks.Any())
+                    {
+                        @foreach (var r in Model.Remarks)
+                        {
+                            <div class="remark-item">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="mb-0">
+                                        <strong>@r.Title</strong>
+                                        <span class="asset-type-badge @(r.AssetType?.ToLower() == "laptop" ? "badge-laptop" : "badge-desktop")">
+                                            @r.AssetType
+                                        </span>
+                                    </h6>
+                                    <small class="text-muted">@r.Date.ToString("MMM dd, yyyy")</small>
+                                </div>
+                                <p class="mb-0 text-secondary">@r.Note</p>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-5 text-muted">
+                            <i class="fa fa-inbox fa-3x mb-3" style="opacity: 0.3;"></i>
+                            <p>No remarks available</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div> <!-- end dashboard-content -->
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        function printDashboard() {
+            // Hide action buttons before printing
+            const actionButtons = document.querySelector('.action-buttons');
+            if (actionButtons) {
+                actionButtons.classList.add('no-print');
+            }
+
+            // Trigger browser print
+            window.print();
+
+            // Show buttons again after print
+            setTimeout(() => {
+                if (actionButtons) {
+                    actionButtons.classList.remove('no-print');
+                }
+            }, 500);
+        }
+
+        async function downloadDashboardPDF() {
+            const element = document.getElementById('dashboard-content');
+            const button = event.target.closest('.btn-action');
+
+            // Show loading state
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Generating PDF...';
+            button.disabled = true;
+
+            try {
+                // Add print styles temporarily
+                const printStyle = document.createElement('style');
+                printStyle.textContent = `
+                    body { background: white !important; }
+                    .action-buttons, .top-navbar, .sidenav { display: none !important; }
+                    .metric-card, .data-table { box-shadow: none !important; border: 1px solid #ddd !important; }
+                    table thead th { background: #f1f5f9 !important; }
+                    table tbody td { border: 1px solid #ddd !important; }
+                `;
+                document.head.appendChild(printStyle);
+
+                // Generate canvas from HTML
+                const canvas = await html2canvas(element, {
+                    scale: 2,
+                    useCORS: true,
+                    logging: false,
+                    backgroundColor: '#ffffff',
+                    onclone: function(clonedDoc) {
+                        // Apply print styles to cloned document
+                        clonedDoc.head.appendChild(printStyle.cloneNode(true));
+                    }
+                });
+
+                // Remove temporary style
+                document.head.removeChild(printStyle);
+
+                // Convert to image
+                const imgData = canvas.toDataURL('image/png');
+
+                // Create PDF
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+
+                // Calculate dimensions
+                const pageWidth = pdf.internal.pageSize.getWidth();
+                const pageHeight = pdf.internal.pageSize.getHeight();
+                const imgWidth = pageWidth - 20; // 10mm margin on each side
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+                // Add image to PDF
+                pdf.addImage(imgData, 'PNG', 10, 10, imgWidth, imgHeight);
+
+                // Add title and date
+                pdf.setFontSize(16);
+                pdf.text('IT Assets Dashboard', 10, 5);
+                pdf.setFontSize(10);
+                pdf.text(`Generated on: ${new Date().toLocaleDateString()}`, 10, pageHeight - 10);
+
+                // Save PDF
+                const date = new Date().toISOString().split('T')[0];
+                pdf.save(`IT-Assets-Dashboard-${date}.pdf`);
+
+                // Reset button
+                button.innerHTML = originalText;
+                button.disabled = false;
+            } catch (error) {
+                console.error('Error generating PDF:', error);
+                alert('Failed to generate PDF. Please try again.');
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }
+        }
+
+        // Add print event listener
+        window.addEventListener('beforeprint', function() {
+            // Add print-specific classes
+            document.body.classList.add('printing');
+        });
+
+        window.addEventListener('afterprint', function() {
+            // Remove print-specific classes
+            document.body.classList.remove('printing');
+        });
+    </script>
+}

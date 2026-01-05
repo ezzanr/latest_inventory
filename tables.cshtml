@@ -1,0 +1,1453 @@
+﻿@page
+@model Inventory_Management.Pages.tablesModel
+@{
+    ViewData["Title"] = ViewData["Title"] ?? "IT Assets Management - Spreadsheet";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"]</title>
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+    <style>
+        :root {
+            --bg: #f6f9ff;
+            --card: #ffffff;
+            --primary: #4361ee;
+            --primary-600: #3351d6;
+            --muted: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --grey: #9ca3af;
+            --border: #e6eef8;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --glass: rgba(255,255,255,0.6);
+            --shadow: 0 8px 30px rgba(2,6,23,0.06);
+            --column-min-width: 160px; /* increased default column width for readability */
+        }
+
+        /* Reset & base */
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+            background: linear-gradient(180deg, #eef2ff 0%, #f8f6ff 100%);
+            color: #0f172a;
+            padding: 20px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            font-size: 15px;
+        }
+
+        /* Container */
+        .main-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: calc(100vh - 40px);
+            border: 1px solid var(--border);
+        }
+
+        /* Use the same welcome banner style as the dashboard */
+        .welcome-banner {
+            background-image: linear-gradient(135deg, #667eea, #764ba2);
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            border-radius: 0;
+            padding: 1.25rem 1rem;
+            color: white;
+            margin-bottom: 0;
+            box-shadow: none;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+            .welcome-banner h3 {
+                margin: 0;
+                font-size: 1.25rem;
+                font-weight: 700;
+            }
+
+            .welcome-banner p {
+                margin: 0;
+                opacity: 0.95;
+                font-size: 0.95rem;
+            }
+
+        /* Header (kept but adapted to dashboard look) */
+        .header {
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: transparent;
+        }
+
+            .header .title {
+                display: flex;
+                gap: 14px;
+                align-items: center;
+            }
+
+        .title .icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .title h1 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: -0.2px;
+        }
+
+        .title p {
+            margin: 0;
+            opacity: 0.95;
+            font-size: 0.85rem;
+        }
+
+        /* Controls on header */
+        .controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+            .search-box input {
+                width: 340px;
+                padding: 12px 16px 12px 44px;
+                border-radius: 10px;
+                border: none;
+                background: rgba(15,23,42,0.04);
+                color: #0f172a;
+                outline: none;
+                transition: box-shadow .15s;
+                font-weight: 600;
+            }
+
+                .search-box input::placeholder {
+                    color: rgba(15,23,42,0.45);
+                    font-weight: 600;
+                }
+
+            .search-box .fa-search {
+                position: absolute;
+                left: 14px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: rgba(15,23,42,0.45);
+            }
+
+        .btn {
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            color: white;
+            background: rgba(255,255,255,0.08);
+            transition: transform .08s, box-shadow .08s, background .12s;
+        }
+
+            .btn:active {
+                transform: translateY(1px);
+            }
+
+        .btn-primary {
+            background: linear-gradient(180deg,var(--primary),var(--primary-600));
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-info {
+            background: #06b6d4;
+            color: white;
+        }
+
+        .btn-icon {
+            background: transparent;
+            border-radius: 6px;
+            padding: 8px;
+            border: none;
+            cursor: pointer;
+            color: var(--muted);
+            transition: background .12s, color .12s;
+            font-size: 15px;
+        }
+
+            .btn-icon:hover {
+                background: rgba(15,23,42,0.04);
+                color: var(--primary-600);
+            }
+
+        /* Toolbar */
+        .toolbar {
+            padding: 14px 18px;
+            background: #fbfdff;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+            align-items: center;
+        }
+
+            .toolbar .left, .toolbar .right {
+                display: flex;
+                gap: 10px;
+                align-items: center;
+                flex-wrap: wrap;
+            }
+
+        .badge {
+            background: #eef2ff;
+            color: #075985;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 700;
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        /* Column picker */
+        .column-picker {
+            position: relative;
+        }
+
+        .columns-dropdown {
+            position: absolute;
+            top: 110%;
+            right: 0;
+            background: white;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            border-radius: 10px;
+            padding: 12px;
+            width: 360px;
+            display: none;
+            z-index: 60;
+        }
+
+            .columns-dropdown.show {
+                display: block;
+                animation: pop .12s ease;
+            }
+
+        @@keyframes pop {
+            from {
+                transform: translateY(-6px);
+                opacity: 0
+            }
+
+            to {
+                transform: none;
+                opacity: 1
+            }
+        }
+
+        .columns-list {
+            max-height: 320px;
+            overflow: auto;
+            padding: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .column-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+            .column-item label {
+                display: flex;
+                gap: 10px;
+                align-items: center;
+                cursor: pointer;
+                width: 100%;
+                color: #0f172a;
+                font-weight: 600;
+            }
+
+            .column-item input[type="checkbox"] {
+                width: 18px;
+                height: 18px;
+                accent-color: var(--primary);
+            }
+
+        .columns-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 8px;
+        }
+
+        /* Clipboard area */
+        .clipboard-area {
+            padding: 16px;
+            border-bottom: 1px dashed var(--border);
+            background: #fafcff;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .clipboard-placeholder {
+            flex: 1;
+            padding: 18px;
+            border-radius: var(--radius-sm);
+            border: 2px dashed var(--border);
+            background: linear-gradient(180deg,#fff,#fbfbff);
+            cursor: pointer;
+            text-align: center;
+            transition: box-shadow .12s, border-color .12s;
+        }
+
+            .clipboard-placeholder:hover {
+                border-color: var(--primary);
+                box-shadow: 0 8px 30px rgba(67,97,238,0.06);
+            }
+
+            .clipboard-placeholder:focus {
+                outline: none;
+                box-shadow: 0 8px 20px rgba(67,97,238,0.08);
+                border-color: var(--primary-600);
+            }
+
+        /* Table Container */
+        .table-container {
+            flex: 1;
+            overflow: auto;
+            padding: 18px;
+            background: var(--card);
+            min-height: 260px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px;
+            color: var(--muted);
+        }
+
+            .empty-state i {
+                font-size: 3.2rem;
+                color: #c7d2fe;
+                margin-bottom: 10px;
+            }
+
+        /* Table */
+        .table-scroll {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .spreadsheet-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1200px;
+            table-layout: auto;
+            font-size: 0.96rem;
+        }
+
+            .spreadsheet-table thead th {
+                position: sticky;
+                top: 0;
+                z-index: 6;
+                background: linear-gradient(180deg,#4f46e5,#4338ca);
+                color: white;
+                padding: 14px 12px;
+                font-weight: 700;
+                font-size: 0.95rem;
+                text-transform: none;
+                border-right: 1px solid rgba(255,255,255,0.06);
+                text-align: left;
+                vertical-align: middle;
+                white-space: normal;
+                word-break: break-word;
+            }
+
+                .spreadsheet-table thead th small {
+                    display: block;
+                    font-weight: 500;
+                    opacity: 0.95;
+                    font-size: 0.85rem;
+                    color: rgba(255,255,255,0.95);
+                }
+
+            .spreadsheet-table tbody td {
+                padding: 12px 12px;
+                border-bottom: 1px solid #f1f5f9;
+                vertical-align: middle;
+                background: white;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                min-width: var(--column-min-width);
+            }
+
+                /* Make first few important columns a bit wider */
+                .spreadsheet-table tbody td:first-child {
+                    min-width: 220px;
+                }
+                /* Asset Name bigger */
+                .spreadsheet-table tbody td:nth-child(2), .spreadsheet-table tbody td:nth-child(3) {
+                    min-width: 180px;
+                }
+
+            .spreadsheet-table tbody tr:hover td {
+                background: #fbfbff;
+            }
+
+            .spreadsheet-table tbody tr.selected td {
+                background: #eef2ff;
+            }
+
+        .table-input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #eef2f7;
+            font-size: 0.95rem;
+            color: var(--muted);
+            background: transparent;
+            min-width: 0;
+            box-sizing: border-box;
+        }
+
+            .table-input:focus {
+                outline: none;
+                border-color: var(--primary);
+                box-shadow: 0 6px 20px rgba(67,97,238,0.06);
+                background: #fff;
+                color: #0f172a;
+            }
+
+        .select-inline {
+            padding: 9px 10px;
+        }
+
+        .action-cell {
+            position: sticky;
+            right: 0;
+            background: #fcfcff;
+            min-width: 130px;
+            text-align: center;
+            z-index: 5;
+        }
+
+        /* Age & Status badges */
+        .age-badge {
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-weight: 700;
+            display: inline-block;
+            font-size: 0.85rem;
+        }
+
+        .age-red {
+            background: #fee2e2;
+            color: #9f1239;
+            border: 1px solid #fecaca;
+        }
+
+        .age-orange {
+            background: #fff7ed;
+            color: #92400e;
+            border: 1px solid #ffd8a8;
+        }
+
+        .age-yellow {
+            background: #fffbeb;
+            color: #7c2d12;
+            border: 1px solid #fef08a;
+        }
+
+        .age-green {
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #bbf7d0;
+        }
+
+        .status-badge {
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-weight: 700;
+            display: inline-block;
+            font-size: 0.85rem;
+            margin-left: 8px;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .status-active {
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #86efac;
+        }
+
+        .status-inactive {
+            background: #f3f4f6;
+            color: #374151;
+            border: 1px solid #d1d5db;
+        }
+
+        .status-retired {
+            background: #fff7ed;
+            color: #92400e;
+            border: 1px solid #ffd8a8;
+        }
+
+        .status-underrepair {
+            background: #fffbeb;
+            color: #7c2d12;
+            border: 1px solid #fef08a;
+        }
+
+        /* Footer */
+        .footer {
+            padding: 12px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fbfdff;
+            border-top: 1px solid var(--border);
+            position: relative;
+        }
+
+            /* ensure Clear All and Select All are ALWAYS visible (not hidden until hover) */
+            .footer .btn {
+                display: inline-flex !important;
+                opacity: 1 !important;
+                visibility: visible !important;
+                pointer-events: auto !important;
+            }
+
+        /* Make the Clear All button explicitly visible and prominent */
+        #clearAllBtnFooter {
+            display: inline-flex !important;
+            background: linear-gradient(180deg,#ef4444,#dc2626) !important;
+            color: white !important;
+            border-radius: 8px !important;
+            padding: 10px 14px !important;
+            box-shadow: 0 6px 18px rgba(220,38,38,0.12);
+            cursor: pointer;
+        }
+
+        /* Hide the old fixed-actions entirely (we keep footer controls only) */
+        .fixed-actions {
+            display: none;
+        }
+
+        /* Toast */
+        #toast {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            z-index: 200;
+            display: none;
+        }
+
+        /* Responsive tweaks */
+        @@media (max-width: 1400px) {
+            .search-box input {
+                width: 280px;
+            }
+
+            :root {
+                --column-min-width: 140px;
+            }
+        }
+
+        @@media (max-width: 1024px) {
+            .header {
+                padding: 14px;
+            }
+
+            .search-box input {
+                width: 220px;
+            }
+
+            .spreadsheet-table tbody td {
+                min-width: 140px;
+            }
+        }
+
+        @@media (max-width: 860px) {
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+            }
+
+            .controls {
+                justify-content: space-between;
+                width: 100%;
+            }
+
+            .search-box input {
+                width: 100%;
+            }
+
+            .table-scroll {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container" role="application" aria-label="IT Assets Spreadsheet">
+        <!-- Replaced header block with a dashboard-style banner for parity with dashboard.cshtml -->
+        <div class="welcome-banner" role="banner" aria-label="Page title">
+            <div>
+                <h3>IT Assets Management System</h3>
+                <p>Spreadsheet View • Bulk Edit & Import</p>
+            </div>
+            <div style="text-align:right; min-width:220px;">
+                <div style="font-weight:700; font-size:0.95rem;">Assets Spreadsheet</div>
+                <div style="font-size:0.85rem; opacity:0.9;">Manage assets — add, edit, bulk import & export</div>
+            </div>
+        </div>
+
+        <!-- Controls and toolbar (kept for functionality) -->
+        <div class="header" aria-hidden="false">
+            <div class="title" aria-hidden="false">
+                <div class="icon" aria-hidden="true"><i class="fas fa-server"></i></div>
+                <div>
+                    <h1>Assets Spreadsheet</h1>
+                    <p>Quick bulk edits, import from Excel/CSV</p>
+                </div>
+            </div>
+
+            <div class="controls" aria-hidden="false">
+                <div class="search-box" title="Search across visible columns">
+                    <i class="fas fa-search" aria-hidden="true"></i>
+                    <input id="gridSearchInput" placeholder="Search visible columns..." aria-label="Search rows" />
+                </div>
+
+                <div class="column-picker" aria-haspopup="true">
+                    <button class="btn btn-secondary" id="toggleColumnsBtn" aria-expanded="false"><i class="fas fa-columns"></i> Columns</button>
+                    <div class="columns-dropdown" id="columnPickerPanel" aria-hidden="true">
+                        <div style="font-weight:700; margin-bottom:6px;">Column Visibility</div>
+                        <div style="color:var(--muted); font-size:0.9rem; margin-bottom:10px;">Toggle which columns are visible in the table</div>
+                        <div style="margin-bottom:8px;">
+                            <input id="colPickerSearch" placeholder="Filter columns..." style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #eef2f7;" />
+                        </div>
+                        <div class="columns-list" id="columnsCheckboxes" role="list"></div>
+                        <div class="columns-actions">
+                            <button class="btn btn-secondary" type="button" onclick="toggleAllColumns(true)">Show All</button>
+                            <button class="btn btn-secondary" type="button" onclick="toggleAllColumns(false)">Hide All</button>
+                            <button class="btn btn-primary" type="button" onclick="closeColumnPicker()">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="toolbar" role="toolbar" aria-label="Table toolbar">
+            <div class="left">
+                <button class="btn btn-success" id="addRowBtn" aria-label="Add Row"><i class="fas fa-plus-circle"></i> Add Row</button>
+                <button class="btn btn-primary" id="saveAssetsBtn" aria-label="Save Changes"><i class="fas fa-save"></i> Save Changes</button>
+                <button class="btn btn-info" id="exportBtn" aria-label="Export to Excel"><i class="fas fa-file-excel"></i> Export</button>
+                <button class="btn btn-secondary" id="printBtn" aria-label="Print"><i class="fas fa-print"></i> Print</button>
+            </div>
+
+            <div class="right">
+                <span class="badge" id="assetsRowCount"><i class="fas fa-database"></i> 0 rows</span>
+                <span id="assetsStatus" style="color:var(--muted); margin-left:8px;">Ready</span>
+            </div>
+        </div>
+
+        <!-- Clipboard area -->
+        <div class="clipboard-area">
+            <div class="clipboard-placeholder" id="assetsClipboard" tabindex="0" role="region"
+                 aria-label="Paste area: Click and press Ctrl+V to paste from Excel or drop CSV/TSV file">
+                <i class="fas fa-paste" style="font-size:28px; color:var(--primary);"></i>
+                <div style="font-weight:700; margin-top:8px;">Paste Excel / CSV Data Here</div>
+                <div style="color:var(--muted); margin-top:6px;">Click this box and paste (Ctrl+V), or drop a CSV/TSV/Text file</div>
+            </div>
+        </div>
+
+        <!-- Validation errors -->
+        <div class="validation-errors" id="assetsErrors" style="display:none; padding:12px 18px; border-top:1px solid var(--border); background:#fff7f7;">
+            <h4 style="color:var(--danger); margin:0 0 8px 0;"><i class="fas fa-exclamation-triangle"></i> Validation Errors</h4>
+            <ul id="assetsErrorList" style="margin-left:18px; margin-top:8px; color:var(--danger);"></ul>
+        </div>
+
+        <!-- Table container -->
+        <div class="table-container" id="tableContainer">
+            <div class="empty-state" id="emptyState">
+                <i class="fas fa-table" aria-hidden="true"></i>
+                <h3>No Assets Yet</h3>
+                <p>Click "Add Row" to create a new row or paste data from Excel/CSV into the paste area above to import.</p>
+                <div style="margin-top:14px;">
+                    <button class="btn btn-success" id="emptyAddRow"><i class="fas fa-plus-circle"></i> Add Row</button>
+                </div>
+            </div>
+
+            <div class="table-scroll">
+                <table class="spreadsheet-table" id="assetsGrid" style="display:none;">
+                    <thead>
+                        <tr id="assetsHeaderRow" role="row">
+                            <!-- columns generated dynamically to ensure sync with headers array -->
+                        </tr>
+                    </thead>
+                    <tbody id="assetsGridBody" role="rowgroup">
+                        <!-- dynamic rows -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Footer (Clear All and Select All kept here only) -->
+        <div class="footer" aria-hidden="false">
+            <div style="color:var(--muted);">Tips: Use Ctrl+C / Ctrl+V to copy-paste. To overwrite existing rows paste while a cell is focused.</div>
+            <div style="display:flex; gap:8px;">
+                <button class="btn btn-secondary" id="selectAllBtn"><i class="fas fa-check-square"></i> Select All</button>
+                <button class="btn" id="clearAllBtnFooter"><i class="fas fa-trash"></i> Clear All</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- datalist for Type: keep it typeable but suggest common values -->
+    <datalist id="typeOptions">
+        <option value="Laptop"></option>
+        <option value="Desktop"></option>
+        <option value="Server"></option>
+        <option value="Network"></option>
+        <option value="Printer"></option>
+        <option value="Other"></option>
+    </datalist>
+
+    <!-- Toast -->
+    <div id="toast" role="status" aria-live="polite">
+        <div style="background:white; padding:14px 18px; border-radius:10px; box-shadow:var(--shadow); display:flex; gap:12px; align-items:flex-start;">
+            <i id="toastIcon" class="fas fa-check-circle" style="color:var(--success); font-size:20px;"></i>
+            <div>
+                <div id="toastTitle" style="font-weight:700;">Success</div>
+                <div id="toastMessage" style="color:var(--muted); font-size:0.95rem;">Operation completed</div>
+            </div>
+            <button onclick="hideToast()" style="margin-left:12px; background:none; border:none; cursor:pointer; color:#94a3b8;"><i class="fas fa-times"></i></button>
+        </div>
+    </div>
+
+    <script>
+        // ---------------------------
+        // Cleaner, readable & improved JS
+        // ---------------------------
+
+        const ASSET_HEADERS = [
+            'Asset Name','FortiEDR','OSType','Domain','User','OS','Model',
+            'Manufacturer','Type','IP Address','Area','Status','MAC Address',
+            'Purchase Date','Warranty Date','Age','Serial Number','Asset Tag',
+            'Remarks','Location'
+        ];
+
+        // Normalized placeholders that should be treated as "no tag"
+        const TAG_PLACEHOLDERS = new Set([
+            '', 'n/a', 'na', 'no asset tag', 'none', '-', 'not available'
+        ]);
+
+        let hasData = false;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            buildTableHeader();
+            initColumnPicker();
+            bindUI();
+            updateGridStatus();
+        });
+
+        // Build the table header based on ASSET_HEADERS
+        function buildTableHeader() {
+            const headerRow = document.getElementById('assetsHeaderRow');
+            headerRow.innerHTML = '';
+            ASSET_HEADERS.forEach(h => {
+                const th = document.createElement('th');
+                th.setAttribute('role','columnheader');
+                th.innerHTML = `<div style="display:flex; align-items:center; gap:8px;">
+                                    <span style="font-weight:700; font-size:0.95rem; color:#fff;">${h}</span>
+                                </div>`;
+                headerRow.appendChild(th);
+            });
+            const thAction = document.createElement('th');
+            thAction.className = 'action-cell';
+            thAction.setAttribute('role','columnheader');
+            thAction.innerHTML = `<div style="font-weight:700; font-size:0.95rem; color:#fff;">Actions</div>`;
+            headerRow.appendChild(thAction);
+        }
+
+        // ---------------- UI binding ----------------
+        function bindUI() {
+            document.getElementById('addRowBtn').addEventListener('click', addAssetRow);
+            document.getElementById('emptyAddRow').addEventListener('click', addAssetRow);
+            document.getElementById('saveAssetsBtn').addEventListener('click', saveAssetsGrid);
+            document.getElementById('exportBtn').addEventListener('click', () => exportGridToExcel('assets'));
+            document.getElementById('printBtn').addEventListener('click', () => printGrid('assets'));
+            document.getElementById('clearAllBtnFooter').addEventListener('click', clearAllAssets);
+            document.getElementById('selectAllBtn').addEventListener('click', selectAllRows);
+
+            document.getElementById('gridSearchInput').addEventListener('input', debounce(onSearch, 250));
+
+            // Column picker toggle
+            document.getElementById('toggleColumnsBtn').addEventListener('click', (e) => {
+                const panel = document.getElementById('columnPickerPanel');
+                const expanded = panel.classList.toggle('show');
+                e.stopPropagation();
+                document.getElementById('toggleColumnsBtn').setAttribute('aria-expanded', expanded);
+            });
+
+            // Column picker search
+            document.getElementById('colPickerSearch').addEventListener('input', (e) => {
+                const q = e.target.value.trim().toLowerCase();
+                document.querySelectorAll('#columnsCheckboxes .column-item').forEach(div => {
+                    const text = div.textContent.trim().toLowerCase();
+                    div.style.display = text.includes(q) ? '' : 'none';
+                });
+            });
+
+            // Clipboard paste/drop
+            const clipboard = document.getElementById('assetsClipboard');
+            clipboard.addEventListener('paste', (e) => {
+                const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+                if (text) {
+                    e.preventDefault();
+                    importFromText(text);
+                }
+            });
+            clipboard.addEventListener('click', () => clipboard.focus());
+            clipboard.addEventListener('dragover', (e) => e.preventDefault());
+            clipboard.addEventListener('drop', (e) => {
+                e.preventDefault();
+                const file = e.dataTransfer.files && e.dataTransfer.files[0];
+                if (file && (file.name.endsWith('.csv') || file.name.endsWith('.tsv') || file.name.endsWith('.txt'))) {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => importFromText(ev.target.result);
+                    reader.readAsText(file);
+                } else {
+                    showToast('Error', 'Please drop a CSV/TSV/Text file.');
+                }
+            });
+
+            // Click outside closes column picker
+            document.addEventListener('click', (e) => {
+                const panel = document.getElementById('columnPickerPanel');
+                const toggleBtn = document.getElementById('toggleColumnsBtn');
+                if (!panel.contains(e.target) && e.target !== toggleBtn) {
+                    panel.classList.remove('show');
+                    toggleBtn.setAttribute('aria-expanded', 'false');
+                }
+            });
+        }
+
+        // ---------------- Column picker ----------------
+        function initColumnPicker() {
+            const container = document.getElementById('columnsCheckboxes');
+            container.innerHTML = '';
+            ASSET_HEADERS.forEach((h, i) => {
+                const div = document.createElement('div');
+                div.className = 'column-item';
+                div.innerHTML = `
+                    <label>
+                        <input type="checkbox" id="colchk_${i}" data-index="${i}" checked>
+                        <span>${h}</span>
+                    </label>`;
+                container.appendChild(div);
+
+                const cb = div.querySelector('input');
+                cb.addEventListener('change', (e) => toggleColumn(i, e.target.checked));
+            });
+        }
+
+        function toggleColumn(index, show) {
+            const headerRow = document.getElementById('assetsHeaderRow');
+            if (headerRow && headerRow.children[index]) headerRow.children[index].style.display = show ? '' : 'none';
+            document.querySelectorAll('#assetsGridBody tr').forEach(tr => {
+                if (tr.children[index]) tr.children[index].style.display = show ? '' : 'none';
+            });
+        }
+
+        function toggleAllColumns(show) {
+            document.querySelectorAll('#columnsCheckboxes input[type="checkbox"]').forEach((cb, i) => {
+                cb.checked = show;
+                toggleColumn(i, show);
+            });
+        }
+
+        function closeColumnPicker(){
+            const panel = document.getElementById('columnPickerPanel');
+            panel.classList.remove('show');
+            document.getElementById('toggleColumnsBtn').setAttribute('aria-expanded', 'false');
+        }
+
+        // ---------------- Search ----------------
+        function onSearch() {
+            const q = document.getElementById('gridSearchInput').value.trim().toLowerCase();
+            const rows = Array.from(document.querySelectorAll('#assetsGridBody tr'));
+            if (!q) { rows.forEach(r => r.style.display = ''); updateGridStatus(); return; }
+
+            rows.forEach(row => {
+                const inputs = Array.from(row.querySelectorAll('input, select, textarea, .status-badge'));
+                let matched = false;
+                for (const inp of inputs) {
+                    if (inp.style.display === 'none') continue;
+                    const val = (inp.value !== undefined ? inp.value : inp.textContent) || '';
+                    if (val.toString().toLowerCase().includes(q)) { matched = true; break; }
+                }
+                row.style.display = matched ? '' : 'none';
+            });
+            updateGridStatus();
+        }
+
+        function debounce(fn, wait) {
+            let t;
+            return function(...args) { clearTimeout(t); t = setTimeout(() => fn.apply(this, args), wait); };
+        }
+
+        // ---------------- Import / Paste ----------------
+        function detectDelimiter(line) {
+            const tabs = (line.match(/\t/g) || []).length;
+            const commas = (line.match(/,/g) || []).length;
+            return tabs >= commas ? '\t' : ',';
+        }
+
+        function importFromText(text) {
+            const lines = text.split(/\r\n|\n|\r/).filter(l => l.trim() !== '');
+            if (!lines.length) { showToast('Info', 'No data to import'); return; }
+
+            const delim = detectDelimiter(lines[0]);
+            const parsed = lines.map(line => line.split(delim).map(c => c.trim().replace(/^"|"$/g, '')));
+
+            // If first row looks like header that matches many of our headers, drop it
+            const first = parsed[0].map(c => c.toLowerCase());
+            const matches = ASSET_HEADERS.filter(h => first.includes(h.toLowerCase())).length;
+            if (matches >= Math.floor(ASSET_HEADERS.length * 0.3)) parsed.shift();
+
+            if (!parsed.length) { showToast('Info','No data rows after header'); return; }
+
+            showTable();
+
+            // Append rows for each parsed row
+            const tbody = document.getElementById('assetsGridBody');
+            parsed.forEach(rowData => {
+                const tr = createAssetRow();
+                // map columns by order: first pasted column -> first ASSET_HEADER, etc.
+                rowData.forEach((val, idx) => {
+                    if (idx >= ASSET_HEADERS.length) return;
+                    const inputName = getInputNameForHeader(ASSET_HEADERS[idx]);
+                    const inp = tr.querySelector(`[name="${inputName}"]`);
+                    if (inp) {
+                        // Normalize common placeholders for asset tags and dates at input time
+                        let normalized = val;
+                        if (inputName === 'assetTag') {
+                            const low = (normalized || '').toString().trim().toLowerCase();
+                            if (TAG_PLACEHOLDERS.has(low)) normalized = '';
+                        }
+                        if (inputName === 'purchaseDate' || inputName === 'warrantyDate') {
+                            const low = (normalized || '').toString().trim().toLowerCase();
+                            if (low === 'n/a' || low === 'na') normalized = '';
+                        }
+                        inp.value = normalized;
+                        triggerInputEvent(inp);
+                    }
+                    if (ASSET_HEADERS[idx] === 'Status') {
+                        const select = tr.querySelector('select[name="status"]');
+                        if (select) {
+                            select.value = val;
+                            applyStatusBadge(tr, val);
+                        }
+                    }
+                });
+                tbody.appendChild(tr);
+            });
+
+            updateGridStatus();
+            showToast('Success', `Imported ${parsed.length} row(s)`);
+        }
+
+        // ---------------- Rows management ----------------
+        function showTable() {
+            if (!hasData) {
+                document.getElementById('emptyState').style.display = 'none';
+                document.getElementById('assetsGrid').style.display = 'table';
+                hasData = true;
+            }
+        }
+
+        function addAssetRow() {
+            showTable();
+            const tbody = document.getElementById('assetsGridBody');
+            tbody.appendChild(createAssetRow());
+            updateGridStatus();
+            showToast('Success', 'Row added');
+        }
+
+        function createAssetRow(data = {}) {
+            const tr = document.createElement('tr');
+
+            // create td for each header
+            ASSET_HEADERS.forEach(header => {
+                const inputName = getInputNameForHeader(header);
+                let cellHtml = '';
+                const value = (data[inputName] !== undefined && data[inputName] !== null) ? data[inputName] : '';
+
+                if (header === 'Status') {
+                    // render select + badge container
+                    cellHtml = `<div style="display:flex; align-items:center; gap:8px;">
+                        <select class="table-input select-inline" name="${inputName}" aria-label="Status">
+                            <option value=""></option>
+                            <option value="Active" ${value === 'Active' ? 'selected' : ''}>Active</option>
+                            <option value="Inactive" ${value === 'Inactive' ? 'selected' : ''}>Inactive</option>
+                            <option value="Retired" ${value === 'Retired' ? 'selected' : ''}>Retired</option>
+                            <option value="Under Repair" ${value === 'Under Repair' ? 'selected' : ''}>Under Repair</option>
+                        </select>
+                        <span class="status-badge ${value ? statusClassName(value) : ''}" aria-hidden="true">${value || ''}</span>
+                    </div>`;
+                } else if (header === 'Type') {
+                    // Make Type typeable but provide suggestions via datalist
+                    cellHtml = `<input list="typeOptions" type="text" class="table-input" name="${inputName}" value="${escapeHtml(value)}" placeholder="Type (e.g. Laptop)" aria-label="Type" />`;
+                } else if (header === 'Age') {
+                    cellHtml = `<input type="text" class="table-input" name="${inputName}" value="${escapeHtml(value)}" readonly placeholder="" />`;
+                } else {
+                    const placeholder = (header === 'Purchase Date' || header === 'Warranty Date') ? 'YYYY-MM-DD or N/A' : header;
+                    cellHtml = `<input type="text" class="table-input" name="${inputName}" value="${escapeHtml(value)}" placeholder="${placeholder}" />`;
+                }
+
+                const td = document.createElement('td');
+                td.innerHTML = cellHtml;
+                tr.appendChild(td);
+            });
+
+            // actions cell
+            const tdAction = document.createElement('td');
+            tdAction.className = 'action-cell';
+            tdAction.innerHTML = `
+                <div class="action-buttons" style="display:flex; gap:8px; justify-content:center;">
+                    <button class="btn-icon" title="Duplicate" aria-label="Duplicate row" onclick="duplicateRow(this)"><i class="fas fa-copy"></i></button>
+                    <button class="btn-icon" title="Delete" aria-label="Delete row" onclick="deleteRow(this)"><i class="fas fa-trash"></i></button>
+                </div>`;
+            tr.appendChild(tdAction);
+
+            // attach events
+            tr.querySelectorAll('input, select').forEach(inp => {
+                inp.addEventListener('focus', () => {
+                    document.querySelectorAll('#assetsGridBody tr').forEach(r => r.classList.remove('selected'));
+                    tr.classList.add('selected');
+                });
+
+                // for purchaseDate -> age calculation (on blur or input)
+                if (inp.name === 'purchaseDate') {
+                    inp.addEventListener('input', () => calculateAgeForRow(tr));
+                    inp.addEventListener('blur', () => calculateAgeForRow(tr));
+                }
+
+                if (inp.name === 'status') {
+                    inp.addEventListener('change', (e) => {
+                        applyStatusBadge(tr, e.target.value);
+                    });
+                }
+            });
+
+            // initial badges / age
+            const statusVal = tr.querySelector('select[name="status"]')?.value;
+            if (statusVal) applyStatusBadge(tr, statusVal);
+            calculateAgeForRow(tr);
+
+            return tr;
+        }
+
+        function duplicateRow(btn) {
+            const tr = btn.closest('tr');
+            const clone = tr.cloneNode(true);
+
+            // remove any selection on clone
+            clone.classList.remove('selected');
+
+            // replace nodes to avoid duplicated listeners
+            clone.querySelectorAll('input, select').forEach(inp => {
+                const newNode = inp.cloneNode(true);
+                inp.parentNode.replaceChild(newNode, inp);
+
+                if (newNode.name === 'purchaseDate') {
+                    newNode.addEventListener('input', () => calculateAgeForRow(clone));
+                    newNode.addEventListener('blur', () => calculateAgeForRow(clone));
+                }
+                if (newNode.name === 'status') {
+                    newNode.addEventListener('change', (e) => applyStatusBadge(clone, e.target.value));
+                }
+                newNode.addEventListener('focus', () => {
+                    document.querySelectorAll('#assetsGridBody tr').forEach(r => r.classList.remove('selected'));
+                    clone.classList.add('selected');
+                });
+            });
+
+            // reattach duplicate/delete handlers to the action buttons
+            const actionBtns = clone.querySelectorAll('.btn-icon');
+            actionBtns.forEach(btnEl => {
+                btnEl.addEventListener('click', (e) => {
+                    const cls = btnEl.querySelector('i').className;
+                    if (cls.includes('fa-copy')) duplicateRow(btnEl);
+                    if (cls.includes('fa-trash')) deleteRow(btnEl);
+                });
+            });
+
+            tr.parentNode.insertBefore(clone, tr.nextSibling);
+            updateGridStatus();
+        }
+
+        function deleteRow(btn) {
+            const tr = btn.closest('tr');
+            tr.remove();
+            if (document.querySelectorAll('#assetsGridBody tr').length === 0) {
+                document.getElementById('emptyState').style.display = 'block';
+                document.getElementById('assetsGrid').style.display = 'none';
+                hasData = false;
+            }
+            updateGridStatus();
+        }
+
+        function clearAllAssets() {
+            if (!hasData) { showToast('Info', 'Nothing to clear'); return; }
+            if (!confirm('Clear all rows? This cannot be undone.')) return;
+            document.getElementById('assetsGridBody').innerHTML = '';
+            document.getElementById('assetsGrid').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'block';
+            hasData = false;
+            updateGridStatus();
+            showToast('Info', 'All rows cleared');
+        }
+
+        function selectAllRows() {
+            if (!hasData) { showToast('Info','No rows to select'); return; }
+            document.querySelectorAll('#assetsGridBody tr').forEach(r => r.classList.add('selected'));
+            showToast('Info', 'All rows selected');
+        }
+
+        // ---------------- Age calculation & status ----------------
+        function calculateAgeForRow(row) {
+            const pdInput = row.querySelector('input[name="purchaseDate"]');
+            const ageInput = row.querySelector('input[name="age"]');
+            if (!pdInput || !ageInput) return;
+
+            const raw = (pdInput.value || '').trim();
+            if (!raw || raw.toLowerCase() === 'n/a' || raw.toLowerCase() === 'na') {
+                ageInput.value = '';
+                ageInput.className = 'table-input';
+                return;
+            }
+
+            const iso = tryParseToISO(raw);
+            if (!iso) {
+                ageInput.value = '';
+                ageInput.className = 'table-input';
+                return;
+            }
+            const d = new Date(iso);
+            const now = new Date();
+            let years = now.getFullYear() - d.getFullYear();
+            let months = now.getMonth() - d.getMonth();
+            if (months < 0) { years--; months += 12; }
+            if (now.getDate() < d.getDate()) { months--; if (months < 0) { years--; months += 12; } }
+
+            ageInput.value = `${years} yrs ${months} months`;
+            ageInput.className = 'table-input age-badge';
+            ageInput.classList.remove('age-red','age-orange','age-yellow','age-green');
+            if (years >= 6) ageInput.classList.add('age-red');
+            else if (years >= 4) ageInput.classList.add('age-orange');
+            else if (years >= 2) ageInput.classList.add('age-yellow');
+            else ageInput.classList.add('age-green');
+        }
+
+        function applyStatusBadge(row, status) {
+            const tdIndex = ASSET_HEADERS.indexOf('Status');
+            if (tdIndex === -1) return;
+            const td = row.children[tdIndex];
+            if (!td) return;
+
+            const badge = td.querySelector('.status-badge');
+            const select = td.querySelector('select[name="status"]');
+
+            const txt = (status || '').toString();
+
+            if (badge) {
+                badge.className = 'status-badge ' + (status ? statusClassName(status) : '');
+                badge.textContent = txt;
+                badge.style.display = status ? 'inline-block' : 'none';
+            } else if (select) {
+                const span = document.createElement('span');
+                span.className = 'status-badge ' + (status ? statusClassName(status) : '');
+                span.textContent = txt;
+                if (!status) span.style.display = 'none';
+                select.parentNode.appendChild(span);
+            }
+        }
+
+        function statusClassName(status) {
+            if (!status) return '';
+            const s = status.toString().toLowerCase();
+            if (s === 'active') return 'status-active';
+            if (s === 'inactive') return 'status-inactive';
+            if (s === 'retired') return 'status-retired';
+            if (s.includes('repair')) return 'status-underrepair';
+            return s.replace(/\s+/g,'-');
+        }
+
+        // ---------------- Save / Validation ----------------
+        function validateAssets() {
+            clearValidationErrors();
+            const errors = [];
+            const rows = Array.from(document.querySelectorAll('#assetsGridBody tr'));
+            const tags = new Set();
+            rows.forEach((row, i) => {
+                const name = row.querySelector('input[name="assetName"]')?.value?.trim();
+                let tag = row.querySelector('input[name="assetTag"]')?.value;
+                tag = tag ? tag.trim() : '';
+                // Normalize placeholders: treat them as empty
+                const low = (tag || '').toLowerCase();
+                if (TAG_PLACEHOLDERS.has(low)) tag = '';
+
+                if (!name) errors.push(`Row ${i+1}: Asset Name is required`);
+                if (tag) {
+                    const t = tag.toLowerCase();
+                    if (tags.has(t)) errors.push(`Row ${i+1}: Asset Tag "${tag}" is duplicated`);
+                    else tags.add(t);
+                }
+                const pd = row.querySelector('input[name="purchaseDate"]')?.value;
+                if (pd) {
+                    const trimmed = pd.trim().toLowerCase();
+                    // Accept 'n/a' or 'na' as valid 'no date'
+                    if (trimmed !== 'n/a' && trimmed !== 'na' && !tryParseToISO(pd)) {
+                        errors.push(`Row ${i+1}: Purchase Date "${pd}" is not a valid date (use YYYY-MM-DD or N/A)`);
+                    }
+                }
+            });
+            return errors;
+        }
+
+        async function saveAssetsGrid() {
+            if (!hasData) { showToast('Warning','No data to save'); return; }
+            const btn = document.getElementById('saveAssetsBtn');
+            const original = btn.innerHTML;
+            btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+            setStatus('Saving...');
+
+            const errors = validateAssets();
+            if (errors.length) {
+                showValidationErrors(errors);
+                btn.disabled = false; btn.innerHTML = original;
+                setStatus('Validation failed');
+                return;
+            }
+
+            // collect payload (skip completely empty rows)
+            const payload = [];
+            document.querySelectorAll('#assetsGridBody tr').forEach(row => {
+                const obj = {};
+                row.querySelectorAll('input, select').forEach(inp => {
+                    const name = inp.name;
+                    if (!name) return;
+                    let val = (inp.value || '').trim();
+
+                    // treat placeholders as null for assetTag
+                    if (name === 'assetTag') {
+                        const low = (val || '').toLowerCase();
+                        if (TAG_PLACEHOLDERS.has(low)) val = null;
+                    }
+
+                    if (name === 'age') return; // calculated
+                    // Normalize explicit 'N/A' to null so server receives null for PurchaseDate/WarrantyDate
+                    if (name === 'purchaseDate' || name === 'warrantyDate') {
+                        if (!val || ['n/a','na'].includes(val.toLowerCase())) {
+                            val = null;
+                        } else {
+                            const iso = tryParseToISO(val);
+                            if (iso) val = iso;
+                        }
+                    }
+                    obj[name] = val === '' ? null : val;
+                });
+                // skip empty
+                if (Object.values(obj).some(v => v !== null && v !== '')) payload.push(obj);
+            });
+
+            if (!payload.length) {
+                showToast('Warning','No non-empty rows to save');
+                btn.disabled = false; btn.innerHTML = original;
+                setStatus('Ready');
+                return;
+            }
+
+            try {
+                const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+                const res = await fetch('?handler=SaveAssetsBatch', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
+                    body: JSON.stringify(payload)
+                });
+                const result = await res.json();
+                if (result.success) {
+                    showToast('Success', result.message || 'Saved');
+                    setStatus('Saved');
+                    // reload to show server-validated data and last-updated
+                    setTimeout(()=> location.reload(), 900);
+                } else {
+                    showToast('Error', result.message || 'Save failed');
+                    if (result.errors && result.errors.length) showValidationErrors(result.errors);
+                    setStatus('Save failed');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Error', 'Failed to save: ' + (err.message || err));
+                setStatus('Error');
+            } finally {
+                btn.disabled = false; btn.innerHTML = original;
+            }
+        }
+
+        // ---------------- Utilities ----------------
+        function updateGridStatus() {
+            const total = document.querySelectorAll('#assetsGridBody tr').length;
+            const visible = Array.from(document.querySelectorAll('#assetsGridBody tr')).filter(r => r.style.display !== 'none').length;
+            document.getElementById('assetsRowCount').textContent = `${visible} of ${total} rows`;
+        }
+
+        function showValidationErrors(errors) {
+            const container = document.getElementById('assetsErrors');
+            const list = document.getElementById('assetsErrorList');
+            list.innerHTML = '';
+            errors.forEach(e => {
+                const li = document.createElement('li'); li.textContent = e; list.appendChild(li);
+            });
+            container.style.display = 'block';
+            container.scrollIntoView({behavior:'smooth', block:'center'});
+        }
+
+        function clearValidationErrors() {
+            document.getElementById('assetsErrors').style.display = 'none';
+            document.getElementById('assetsErrorList').innerHTML = '';
+        }
+
+        function getInputNameForHeader(header) {
+            const map = {
+                'Asset Name':'assetName','FortiEDR':'fortiEDR','OSType':'osType','Domain':'domain','User':'user',
+                'OS':'os','Model':'model','Manufacturer':'manufacturer','Type':'type','IP Address':'ipAddress',
+                'Area':'area','Status':'status','MAC Address':'macAddress','Purchase Date':'purchaseDate',
+                'Warranty Date':'warrantyDate','Age':'age','Serial Number':'serialNumber','Asset Tag':'assetTag',
+                'Remarks':'remarks','Location':'location'
+            };
+            return map[header] || header.toLowerCase().replace(/\s+/g,'');
+        }
+
+        function tryParseToISO(s) {
+            if (!s) return null;
+            s = s.trim();
+            if (!s) return null;
+            const lower = s.toLowerCase();
+            if (lower === 'n/a' || lower === 'na') return null; // treat N/A as no date
+            // Accept YYYY-MM-DD, MM/DD/YYYY, DD-MM-YYYY, YYYY/MM/DD
+            const ymd = /^(\d{4})-(\d{2})-(\d{2})$/;
+            const mdy = /^(\d{2})\/(\d{2})\/(\d{4})$/;
+            const dmy = /^(\d{2})-(\d{2})-(\d{4})$/;
+            const ymd2 = /^(\d{4})\/(\d{2})\/(\d{2})$/;
+            let m;
+            if (m = s.match(ymd)) return `${m[1]}-${m[2]}-${m[3]}`;
+            if (m = s.match(mdy)) return `${m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`;
+            if (m = s.match(dmy)) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+            if (m = s.match(ymd2)) return `${m[1]}-${m[2]}-${m[3]}`;
+            // try Date parse
+            const d = new Date(s);
+            if (!isNaN(d.getTime())) return d.toISOString().split('T')[0];
+            return null;
+        }
+
+        function triggerInputEvent(el) {
+            const ev = new Event('input', { bubbles:true });
+            el.dispatchEvent(ev);
+        }
+
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return '';
+            return text.toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        function setStatus(text) {
+            const el = document.getElementById('assetsStatus');
+            if (el) el.textContent = text;
+        }
+
+        // ---------------- Toast ----------------
+        function showToast(title, message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastMessage').textContent = message;
+            const icon = document.getElementById('toastIcon');
+            if (title === 'Error') { icon.className = 'fas fa-times-circle'; icon.style.color = '#ef4444'; }
+            else if (title === 'Warning') { icon.className = 'fas fa-exclamation-circle'; icon.style.color = '#f59e0b'; }
+            else { icon.className = 'fas fa-check-circle'; icon.style.color = '#10b981'; }
+            toast.style.display = 'block';
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 3500);
+        }
+        function hideToast() { const toast=document.getElementById('toast'); toast.style.display='none'; }
+
+        // ---------------- Export / Print helpers (simple) ----------------
+        function exportGridToExcel(gridType) {
+            if (!hasData) { showToast('Warning','No data to export'); return; }
+            window.location.href = `?handler=ExportGridToExcel&gridType=${encodeURIComponent(gridType)}`;
+        }
+        function printGrid(gridType) {
+            if (!hasData) { showToast('Warning','No data to print'); return; }
+            window.location.href = `?handler=PrintView&gridType=${encodeURIComponent(gridType)}`;
+        }
+    </script>
+</body>
+</html>

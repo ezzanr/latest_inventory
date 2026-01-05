@@ -1,0 +1,216 @@
+﻿@page
+@model Inventory_Management.Pages.Inventory.IndexModel
+@{
+    ViewData["Title"] = "Inventory Dashboard";
+}
+
+<div class="d-flex align-items-center mb-3">
+    <img src="@(Url.Content("~/img/tec_col_pos.jpg"))" alt="TECAN logo" style="height:36px; width:auto; margin-right:12px;" />
+    <div class="flex-fill">
+        <h4 class="mb-0">IT Assets — Laptops Overview</h4>
+        <p class="text-muted mb-0">Summary of laptops managed by the IT department.</p>
+    </div>
+
+    <div class="ms-3">
+        <!-- Print opens browser print dialog -->
+        <button class="btn btn-outline-secondary btn-sm me-2" onclick="tecan.printPage()">Print</button>
+
+        <!-- Download PDF: client-side generation using html2canvas + jsPDF -->
+        <button class="btn btn-outline-primary btn-sm" onclick="tecan.saveElementAsPdf('#dashboardContent','inventory-dashboard.pdf')">Download PDF</button>
+    </div>
+</div>
+
+<!-- Wrap the dashboard content so saveElementAsPdf can target it -->
+<div id="dashboardContent">
+
+    <!-- Top metric cards -->
+    <div class="row">
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <p class="text-sm mb-1 text-uppercase">Total Laptops</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="metric-number">@Model.TotalLaptops</div>
+                            <p class="text-xs text-secondary mb-0">All laptops in inventory</p>
+                        </div>
+                        <div class="icon text-muted">
+                            <i class="fa-solid fa-laptop fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <p class="text-sm mb-1 text-uppercase">Assigned Laptops</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="metric-number text-warning">@Model.AssignedLaptops</div>
+                            <p class="text-xs text-secondary mb-0">Laptops currently assigned to users</p>
+                        </div>
+                        <div class="icon text-muted">
+                            <i class="fa-solid fa-user fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <p class="text-sm mb-1 text-uppercase">Available Laptops</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="metric-number text-success">@Model.AvailableLaptops</div>
+                            <p class="text-xs text-secondary mb-0">Ready for assignment</p>
+                        </div>
+                        <div class="icon text-muted">
+                            <i class="fa-solid fa-box-open fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <p class="text-sm mb-1 text-uppercase">Last Updated</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="metric-number">@Model.LastUpdated.ToString("yyyy-MM-dd")</div>
+                            <p class="text-xs text-secondary mb-0">Inventory sync date</p>
+                        </div>
+                        <div class="icon text-muted">
+                            <i class="fa-solid fa-sync-alt fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Breakdown tables -->
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header pb-0">
+                    <h6 class="mb-0">Total Laptops per Year</h6>
+                    <p class="text-sm text-secondary mb-0">Inventory additions by purchase year</p>
+                </div>
+                <div class="card-body px-3">
+                    <div class="table-responsive">
+                        <table class="table align-items-center mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Year</th>
+                                    <th class="text-center">Count</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var y in Model.YearCounts)
+                                {
+                                    <tr>
+                                        <td class="text-sm">@y.Year</td>
+                                        <td class="text-center text-sm">@y.Count</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header pb-0">
+                    <h6 class="mb-0">Total Laptops per Area</h6>
+                    <p class="text-sm text-secondary mb-0">Distribution across locations/areas</p>
+                </div>
+                <div class="card-body px-3">
+                    <div class="table-responsive">
+                        <table class="table align-items-center mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Area</th>
+                                    <th class="text-center">Count</th>
+                                    <th class="text-center">Assigned</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var a in Model.AreaCounts)
+                                {
+                                    <tr>
+                                        <td class="text-sm">@a.Area</td>
+                                        <td class="text-center text-sm">@a.Total</td>
+                                        <td class="text-center text-sm">@a.Assigned</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Remarks -->
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header pb-0">
+                    <h6 class="mb-0">Assigned / Available Summary</h6>
+                </div>
+                <div class="card-body px-3">
+                    <ul class="list-group">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Assigned Laptops
+                            <span class="badge bg-warning">@Model.AssignedLaptops</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Available Laptops
+                            <span class="badge bg-success">@Model.AvailableLaptops</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Under Repair
+                            <span class="badge bg-danger">@Model.UnderRepair</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Decommissioned
+                            <span class="badge bg-secondary">@Model.Decommissioned</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header pb-0">
+                    <h6 class="mb-0">Remarks</h6>
+                    <p class="text-sm text-secondary mb-0">Recent notes and remarks about laptop inventory</p>
+                </div>
+                <div class="card-body px-3">
+                    <div class="remark-list list-group">
+                        @foreach (var r in Model.Remarks)
+                        {
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">@r.Title</h6>
+                                    <small class="text-muted">@r.Date.ToString("yyyy-MM-dd")</small>
+                                </div>
+                                <p class="mb-1 text-sm text-secondary">@r.Note</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div> <!-- end #dashboardContent -->
